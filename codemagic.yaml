@@ -6,23 +6,15 @@ workflows:
     environment:
       java: 17
     scripts:
-      - name: Find project
+      - name: Extract project
         script: |
-          PROJECT_DIR=$(dirname "$(find . -name settings.gradle -type f | head -n 1)")
-          if [ -z "$PROJECT_DIR" ] || [ "$PROJECT_DIR" = "." ]; then
-            PROJECT_DIR="."
-          fi
-          echo "Project: $PROJECT_DIR"
-          cd "$PROJECT_DIR"
-          gradle wrapper --gradle-version 8.7
+          mkdir -p project
+          unzip -o MODERN_STRIKE_3D_Codemagic_upload.zip -d project
       - name: Build APK
         script: |
-          PROJECT_DIR=$(dirname "$(find . -name settings.gradle -type f | head -n 1)")
-          if [ -z "$PROJECT_DIR" ] || [ "$PROJECT_DIR" = "." ]; then
-            PROJECT_DIR="."
-          fi
-          cd "$PROJECT_DIR"
+          cd project
+          gradle wrapper --gradle-version 8.7
           chmod +x gradlew
-          ./gradlew :android:assembleDebug
+          ./gradlew --no-daemon :android:assembleDebug
     artifacts:
-      - "**/android/build/outputs/apk/debug/*.apk"
+      - project/android/build/outputs/apk/debug/*.apk
