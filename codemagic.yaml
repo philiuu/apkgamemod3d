@@ -1,19 +1,28 @@
 
 workflows:
   android-apk:
-    name: Modern Strike 3D APK
+    name: Modern Strike 3D
     max_build_duration: 60
     environment:
       java: 17
     scripts:
-      - name: Generate Gradle wrapper
+      - name: Find project
         script: |
-          cd MODERN_STRIKE_3D_AndroidIDE
+          PROJECT_DIR=$(dirname "$(find . -name settings.gradle -type f | head -n 1)")
+          if [ -z "$PROJECT_DIR" ] || [ "$PROJECT_DIR" = "." ]; then
+            PROJECT_DIR="."
+          fi
+          echo "Project: $PROJECT_DIR"
+          cd "$PROJECT_DIR"
           gradle wrapper --gradle-version 8.7
       - name: Build APK
         script: |
-          cd MODERN_STRIKE_3D_AndroidIDE
+          PROJECT_DIR=$(dirname "$(find . -name settings.gradle -type f | head -n 1)")
+          if [ -z "$PROJECT_DIR" ] || [ "$PROJECT_DIR" = "." ]; then
+            PROJECT_DIR="."
+          fi
+          cd "$PROJECT_DIR"
           chmod +x gradlew
           ./gradlew :android:assembleDebug
     artifacts:
-      - MODERN_STRIKE_3D_AndroidIDE/android/build/outputs/apk/debug/*.apk
+      - "**/android/build/outputs/apk/debug/*.apk"
